@@ -34,4 +34,25 @@ function init(){$('scaleRoot').innerHTML=roots;$('progKey').innerHTML=roots;$('s
 init();
 function openToolTab(){const i=({chords:0,progression:1,scales:2})[location.hash.slice(1)];if(i!==undefined)document.querySelector(`[data-tab="${i}"]`).click()}
 window.addEventListener('hashchange',openToolTab);openToolTab();
+// Optional deep link from the lesson's chord construction examples.
+// Query params only choose known local dropdown values; no external source is loaded.
+try { const query=new URLSearchParams(location.search);
+ const deepRoot=query.get('root'), deepQuality=query.get('quality');
+ if(deepRoot!==null && /^(?:[0-9]|1[01])$/.test(deepRoot)) {
+   $('root0').value=deepRoot; $('root0').dispatchEvent(new Event('change'));
+ }
+ if(deepQuality!==null && Array.from($('q0').options).some(o=>o.value===deepQuality)) {
+   $('q0').value=deepQuality; $('q0').dispatchEvent(new Event('change'));
+ }
+ if(query.get('compare')==='1') {
+   const cRoot=query.get('compareRoot'), cQuality=query.get('compareQuality');
+   if(cRoot!==null && /^(?:[0-9]|1[01])$/.test(cRoot)) {
+      $('root1').value=cRoot; $('root1').dispatchEvent(new Event('change'));
+   }
+   if(cQuality!==null && Array.from($('q1').options).some(o=>o.value===cQuality)) {
+      $('q1').value=cQuality; $('q1').dispatchEvent(new Event('change'));
+   }
+   $('overlay').checked=true; $('overlay').dispatchEvent(new Event('change'));
+ }
+} catch(e) { /* fall back to the ordinary chord tab */ }
 </script></html>

@@ -1,4 +1,4 @@
-/* Guitar Chord Lab 6.1 — advanced chord beginner lesson.
+/* Guitar Chord Lab 6.2 — advanced chord beginner lesson.
    All graphics are original SVG built in the browser; no external libraries/assets. */
 (()=>{
 'use strict';
@@ -20,16 +20,13 @@ const types=[
 ];
 const fmtDegree=(deg,semi)=>{if(deg===1)return '1';if(deg===3)return semi===3?'♭3':'3';if(deg===4)return '4';if(deg===5)return '5';if(deg===7)return semi===10?'♭7':'7';if(deg===9)return '9';return String(deg)};
 function spell(rootName,rootPc,degree,semitones){
- const i=(letters.indexOf(rootName[0])+(degree-1))%7;
- const delta=mod(rootPc+semitones-natural[i]);
- const diff=delta<=6?delta:delta-12;
- return letters[i]+(diff>0?'♯'.repeat(diff):'♭'.repeat(-diff));
+ return window.MusicTheory.spell(rootName,degree,semitones);
 }
 function chord(rootPc,type){
  const rootName=roots.find(r=>r[1]===rootPc)[0];
- const names=type.intervals.map(([deg,s])=>spell(rootName,rootPc,deg,s));
- const midi=type.intervals.map(([,s])=>60+rootPc+s);
- return {rootPc,rootName,type,names,midi,pc:midi.map(mod), degrees:type.intervals.map(([deg,s])=>fmtDegree(deg,s))};
+ const t=type.intervals.map(([deg,s])=>({deg,s,name:spell(rootName,rootPc,deg,s)}));
+ const midi=t.map(x=>60+rootPc+x.s);
+ return{rootPc,rootName,type,names:t.map(x=>x.name),midi,pc:midi.map(mod),degrees:t.map(x=>fmtDegree(x.deg,x.s))};
 }
 function piano(t,caption='赤＝ルート、緑＝3度、青＝5度、紫＝7度、金＝追加音'){
  const spelling={}; t.pc.forEach((pc,i)=>spelling[pc]=t.names[i]);

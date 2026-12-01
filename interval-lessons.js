@@ -20,11 +20,7 @@ const qualities=[
 const intervals=[['短3度 ♭3',3,3],['長3度 3',4,3],['減5度 ♭5',6,5],['完全5度 5',7,5],['増5度 ♯5',8,5]];
 const mod=n=>(n%12+12)%12;
 function spellInterval(rootName,rootPc,degree,semi){
- const start=naturalLetters.indexOf(rootName[0]);
- const dest=(start+degree-1)%7;
- const delta=mod(rootPc+semi-naturalPC[dest]);
- const sign=delta<=6?delta:delta-12;
- return naturalLetters[dest]+(sign>0?'♯'.repeat(sign):'♭'.repeat(-sign));
+ return window.MusicTheory.spell(rootName,degree,semi);
 }
 function noteInfo(rootPc,degree,semi){const [name]=roots.find(x=>x[1]===rootPc),sp=spellInterval(name,rootPc,degree,semi);return {pc:mod(rootPc+semi),name:sp};}
 function triad(rootPc,q){const name=roots.find(x=>x[1]===rootPc)[0];const a=noteInfo(rootPc,3,q.third),b=noteInfo(rootPc,5,q.fifth);return {name,root:rootPc,pc:[rootPc,a.pc,b.pc],names:[name,a.name,b.name],midi:[60+rootPc,60+rootPc+q.third,60+rootPc+q.fifth]};}
@@ -177,5 +173,11 @@ function bindQuiz(sel,out){let root=2,quality='dim',interval=4,answered=false,fe
  }}
  sel.onchange=render;render();
 }
+// 6.2: show the difference between a sound key and a written chord degree.
+d['5-4'].theory+=`<h3 class="teach-heading">応用：Bメジャーの3度はE♭ではなくD♯</h3>
+<p>Bを1度として音名の文字を <strong>B(1) → C(2) → D(3)</strong> と数えるため、Bの3度は必ずD系の音名です。B→D♯は4半音の<strong>長3度</strong>。一方、同じ鍵盤でもB→E♭は<strong>減4度</strong>にあたり、3度を表していません。</p>
+${window.lessonKeyboard([71,75,78],{start:60,end:84,root:11,spell:{11:'B',3:'D♯',6:'F♯'},caption:'Bメジャー＝B・D♯・F♯。D♯とE♭は同じ鍵盤だが、3度として正しい名前はD♯。'})}
+<p>同じ規則で <strong>Baug＝B・D♯・F𝄪</strong>、<strong>Eaug＝E・G♯・B♯</strong>。5度を表すなら文字をF・Bのままにして、必要な半音だけ変化記号で調整します。コード研究でもルートBを選んで確かめられます。</p>
+<p><a class="theory-link" href="tools.html?root=B&quality=#chords" target="_blank" rel="noopener">コード研究でBメジャーを表示する ↗</a></p>`;
 window.bindIntervalLessons=bindExtras;
 })();

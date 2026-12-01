@@ -18,13 +18,17 @@ function detectLessonChord(ex, preferred=ex.root){
  const alternatives=first?found.filter(x=>x.no5===first.no5&&x.name!==first.name).slice(0,3).map(x=>x.name):[];
  return {ns,found,label:first?.name||'未判定',detail:first?(first.no5?'完全5度省略の候補':'構成音が一致'):'登録済みのコードに一致しません',ref:first?.r??preferred,known:!!first,degrees:first?.degrees||[],alternatives};
 }
-function chordSpell(info){const result={};if(!info?.known)return result;const first=info.found[0],letters='CDEFGAB',natural=[0,2,4,5,7,9,11],base=letters.indexOf(names[info.ref][0]);const steps={0:0,2:1,3:2,4:2,5:3,6:4,7:4,8:4,9:first.q==='dim7'?6:5,10:6,11:6};for(const d of info.degrees){const i=(base+steps[d])%7,n=mod(info.ref+d),acc=mod(n-natural[i]+6)-6;result[n]=letters[i]+(acc>0?'♯'.repeat(acc):'♭'.repeat(-acc));}return result}
+function chordSpell(info){
+ if(!info?.known)return {};
+ const first=info.found[0];
+ return window.MusicTheory.chordMap(window.MusicTheory.choose(info.ref),first.q);
+}
 function noteEssential(ex,s,info){if(!info?.known||ex.p[s]<0)return false;const n=mod((ex.tuning||tune)[s]+ex.p[s]);return !ex.p.some((f,i)=>i!==s&&f>=0&&mod((ex.tuning||tune)[i]+f)===n)&&!(mod(n-info.ref)===7&&info.degrees.includes(7))}
 
 const seq=()=>current?.path||scalePath, seqNames=()=>seq().map(([s,f])=>names[mod(tune[s]+f)]);
 const all=courseData.flatMap((c,i)=>c[2].map((title,j)=>({id:`${i+1}-${j+1}`,title,part:c[0]}))),count=all.length,ready=Object.keys(lessonData).length, scalePath=[[4,3],[3,0],[3,2],[3,3],[2,0],[2,2],[1,0],[1,1]],scaleNames=['C','D','E','F','G','A','B','C'];let timer=null, current=null, selected=0, mode='note', range='auto', collapsed=false, delay=780, wide=false, free=false, freeEx=null, pianoOpen=false;
 function stop(){clearInterval(timer);timer=null;if($('play'))$('play').textContent='▶ 自動再生'}
-function footer(){return '<div class="footer">Guitar Chord Lab · Ver.6.1 学習サイト / 基本は標準チューニング</div>'}
+function footer(){return '<div class="footer">Guitar Chord Lab · Ver.6.3 学習サイト / 基本は標準チューニング</div>'}
 function icon(i){let paths=['M5 8h14v12H5z M8 5v3m8-3v3 M5 12h14 M9 15v2m6-2v2','M4 17l6-10 4 7 3-5 3 8z M4 21h16','M4 18h16M4 12h16M4 6h16 M8 4v16m8-16v16','M4 8h16M4 16h16 M8 5l4 3-4 3m8 2-4 3 4 3','M5 18V7l14-3v11 M5 18a3 2 0 1 0 0-4a3 2 0 0 0 0 4m14-3a3 2 0 1 0 0-4a3 2 0 0 0 0 4','M4 5v14m5-14v14m6-14v14m5-14v14 M2 9h4m1 6h4m2-7h4m1 5h4'];return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[i%6]}"/></svg>`}
 function tiles(){return courseData.map((c,i)=>`<a class="tile" href="#learn-${i+1}"><div class="tile-top"><span class="tile-icon">${icon(i)}</span><span class="number">PART 0${i+1}</span></div><h3>${c[0]}</h3><p>${c[1]}</p><div class="tile-bottom"><span>${c[2].length}項目</span><span>目次へ →</span></div></a>`).join('')}
 function sampleArt(i){if(i===0)return `<svg viewBox="0 0 220 100" aria-hidden="true">${['C','D','E','F','G','A','B','C'].map((n,j)=>`<rect x="${8+j*26}" y="${47-j*3}" width="22" height="37" rx="4" fill="${j===0||j===7?'#347b70':'#fff'}" stroke="#b8d0c5"/><text x="${19+j*26}" y="${70-j*3}" fill="${j===0||j===7?'#fff':'#49675e'}" text-anchor="middle" font-size="12">${n}</text>`).join('')}<path d="M19 36L201 14" stroke="#347b70" stroke-width="1.5" stroke-dasharray="3 4"/></svg>`;if(i===1)return `<svg viewBox="0 0 220 100" aria-hidden="true">${[['F','A','C'],['F','A♭','C']].map((ns,k)=>ns.map((n,j)=>`<circle cx="${58+j*53}" cy="${28+k*44}" r="16" fill="${['#ce4b4b','#378657','#427ab9'][j]}"/><text x="${58+j*53}" y="${32+k*44}" text-anchor="middle" fill="white" font-size="11">${n}</text>`).join('')).join('')}<path d="M111 45v10m-4-4 4 4 4-4" stroke="#378657" fill="none" stroke-width="2"/></svg>`;return `<svg viewBox="0 0 220 100" aria-hidden="true">${[0,1,2,3,4,5].map(j=>`<path d="M15 ${14+j*14}H205" stroke="#a2afb5" stroke-width="1"/>`).join('')}${[0,1,2,3,4].map(j=>`<path d="M${37+j*40} 7V92" stroke="#bcc7c8"/>`).join('')}<rect x="48" y="6" width="18" height="88" rx="9" fill="#668b81" opacity=".28"/>${[1,1,2,3,3,1].map((f,j)=>`<circle cx="${17+f*40}" cy="${14+j*14}" r="7" fill="${['#ce4b4b','#427ab9','#378657','#ce4b4b','#427ab9','#ce4b4b'][j]}"/>`).join('')}</svg>`}
@@ -59,6 +63,7 @@ function bindLesson(){if(!current||current.type==='concept')return;const change=
 function bindTheory(){
  if(window.bindIntervalLessons)window.bindIntervalLessons();
  if(window.bindExtendedChords)window.bindExtendedChords();
+ if(window.bindFretboardLessons)window.bindFretboardLessons();
  if($('diaKey')){const refresh=()=>{$('diaResult').innerHTML=diatonicExample(+$('diaKey').value,+$('diaDegree').value)};$('diaKey').onchange=refresh;$('diaDegree').onchange=refresh}
  const shapeA={title:'A',root:9,p:[0,2,2,2,0,-1],f:['','薬','中','人','','']};
  document.querySelectorAll('[data-theory-shape]').forEach(el=>{el.innerHTML=diagram(el.dataset.theoryShape==='A'?shapeA:current.examples[1],{display:'finger'})});

@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('fs'),vm=require('vm'),path=require('node:path'),assert=require('node:assert/strict');
+const dir=path.join(__dirname,'..'),ctx={};ctx.window=ctx;vm.createContext(ctx);
+for(const x of ['music-theory.js','lessons.js','illustrated-lessons.js','beginner-lessons.js','theory-lessons.js','interval-lessons.js','extended-chords-lessons.js','fretboard-logic.js','fretboard-lessons.js','application-lessons.js'])vm.runInContext(fs.readFileSync(path.join(dir,x),'utf8'),ctx,{filename:x});
+const ui={};for(const s of ['[data-voice-shape]','[data-voice-quality]','[data-voice-preset]','[data-voice-display]','[data-voice-result]','[data-voice-board]','[data-voice-strings]','[data-voice-details]'])ui[s]={value:'',innerHTML:'',textContent:''};
+ui['[data-voice-shape]'].value='A';ui['[data-voice-quality]'].value='aug';ui['[data-voice-display]'].value='degree';
+const lab={_active:null,querySelector:k=>ui[k]};
+ctx.document={getElementById:id=>id==='voicingLab'?lab:null};
+ctx.bindApplicationLessons();
+assert.match(ui['[data-voice-result]'].innerHTML,/B・D♯・F𝄪/);assert.match(ui['[data-voice-result]'].innerHTML,/構成音は成立/);
+assert.match(ui['[data-voice-board]'].innerHTML,/<svg/);
+ui['[data-voice-preset]'].value='omit1';ui['[data-voice-preset]'].onchange();assert.match(ui['[data-voice-result]'].innerHTML,/構成音は成立/);
+ui['[data-voice-preset]'].value='omit2';ui['[data-voice-preset]'].onchange();assert.match(ui['[data-voice-result]'].innerHTML,/D♯/);assert.match(ui['[data-voice-result]'].innerHTML,/要確認/);
+ui['[data-voice-preset]'].value='mixed';ui['[data-voice-preset]'].onchange();assert.match(ui['[data-voice-result]'].innerHTML,/コード外の音：F♯/);
+ui['[data-voice-quality]'].value='m';ui['[data-voice-quality]'].onchange();assert.match(ui['[data-voice-result]'].innerHTML,/B・D・F♯/);
+ui['[data-voice-shape]'].value='E';ui['[data-voice-shape]'].onchange();assert.match(ui['[data-voice-result]'].innerHTML,/構成音は成立/);
+ui['[data-voice-display]'].value='note';ui['[data-voice-display]'].onchange();assert.match(ui['[data-voice-board]'].innerHTML,/>D</);
+console.log('PASS: voicing selectors, A/E forms, note/degree display, omissions, extra tone warnings, output SVG');

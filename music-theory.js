@@ -1,10 +1,11 @@
-/* Guitar Chord Lab 6.2 — pitch classes (sounds) and written note names are distinct.
+/* Guitar Chord Lab 6.4 — pitch classes (sounds) and written note names are distinct.
    Original implementation, no third-party code/dependencies. */
 (function(global){
  'use strict';
  const LETTERS=['C','D','E','F','G','A','B'];
  const NATURAL=[0,2,4,5,7,9,11];
- const PLAIN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+ // Generic fretboard/keyboard labels are sharp-first, not harmonic spellings.
+ const PLAIN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
  const ROOTS=['C','C♯','D♭','D','D♯','E♭','E','E♯','F♭','F','F♯','G♭','G','G♯','A♭','A','A♯','B♭','B','B♯','C♭'];
  const CHORD={
   '':[[1,0],[3,4],[5,7]],m:[[1,0],[3,3],[5,7]],

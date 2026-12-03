@@ -15,12 +15,12 @@ Object.assign(part,{
  theory:
  H('1. 隣り合う弦の距離を知る')+
  table(['太い弦 → 細い弦','開放弦','音程','半音数'],[['6弦→5弦','E→A','完全4度','5'],['5弦→4弦','A→D','完全4度','5'],['4弦→3弦','D→G','完全4度','5'],['3弦→2弦','G→B','長3度（例外）','4'],['2弦→1弦','B→E','完全4度','5']])+
- P('この関係は<strong>同じフレット上でも変わりません</strong>。例えば3Fを横に追うと、太い方からG・C・F・B♭・D・G。3弦のB♭から2弦のDだけは4半音差です。')+
+ P('この関係は<strong>同じフレット上でも変わりません</strong>。例えば3Fを横に追うと、太い方からG・C・F・A♯・D・G。3弦のA♯から2弦のDだけは4半音差です（B♭と同じ高さ）。')+
  `<div class="fb-lab" id="fbTuning"><h4>同じフレットを6弦から1弦まで見てみる</h4><div class="fb-controls"><label>フレット <select data-fb-tune-fret>${[0,3,5,7,9,12].map(f=>`<option value="${f}" ${f===3?'selected':''}>${f===0?'開放（0F）':f+'F'}</option>`).join('')}</select></label></div><div data-fb-result></div><div data-fb-board></div><div class="fb-piano" data-fb-piano></div></div>`+
  fact('鍵盤との違い','ピアノでは黒鍵の有無で見た目の幅が異なりますが、隣の鍵の音の距離は常に半音。ギターでは、<strong>どの弦も同じフレット数だけ動かせば同じ半音数だけ変化</strong>します。')+
  H('2. オクターブは「弦の差＋フレットの差」で12半音')+
  P('6弦→4弦、5弦→3弦では、弦を2本細い方へ移動すると10半音高くなるので、さらに<strong>2フレット上げて12半音＝1オクターブ</strong>です。4弦→2弦、3弦→1弦では途中に3弦→2弦の4半音区間が入るので、弦2本で9半音。<strong>3フレット上げる</strong>必要があります。')+
- table(['起点','オクターブ上','計算'],[['6弦3F G2','4弦5F G3','5＋5＋2＝12'],['5弦3F C3','3弦5F C4','5＋5＋2＝12'],['4弦1F E♭3','2弦4F E♭4','5＋4＋3＝12'],['3弦2F A3','1弦5F A4','4＋5＋3＝12']])+
+ table(['起点','オクターブ上','計算'],[['6弦3F G2','4弦5F G3','5＋5＋2＝12'],['5弦3F C3','3弦5F C4','5＋5＋2＝12'],['4弦1F D♯3','2弦4F D♯4','5＋4＋3＝12'],['3弦2F A3','1弦5F A4','4＋5＋3＝12']])+
  `<div class="fb-lab" id="fbOctave"><h4>2本先の弦で1オクターブを探す</h4><div class="fb-controls"><label>起点の弦 <select data-fb-source>${[5,4,3,2].map(s=>`<option value="${s}">${fmtStr(s)}</option>`).join('')}</select></label><label>起点 <input data-fb-fret type="range" min="0" max="10" value="3"><output data-fb-fret-output>3F</output></label><label>丸の表示 <select data-fb-display><option value="degree">度数</option><option value="note">音名</option></select></label></div><div data-fb-result></div><div data-fb-board></div></div>`+
  P('1弦と6弦は同じフレットで同じ音名ですが、<strong>2オクターブ</strong>離れています。また同じ弦で12F上げると1オクターブ、12F以降は同じ音名の並びが繰り返されます。')+
  H('3. ルートから3度・4度・5度の位置を計算する')+

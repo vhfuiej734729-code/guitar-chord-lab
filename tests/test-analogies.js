@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const dir=path.join(__dirname,'..');
+const ctx={};ctx.window=ctx;vm.createContext(ctx);
+for(const name of ['music-theory.js','lessons.js','illustrated-lessons.js','beginner-lessons.js','theory-lessons.js','interval-lessons.js','extended-chords-lessons.js','fretboard-logic.js','fretboard-lessons.js','application-lessons.js','form-comparison-lessons.js','audio-lab.js','scale-lessons.js']) vm.runInContext(fs.readFileSync(path.join(dir,name),'utf8'),ctx,{filename:name});
+const s=ctx.lessonData['7-1'].theory;
+for(const term of ['scale-dish-name','牛肉たっぷりの甘辛煮','肉じゃが','scale-food-shared','scale-drama-card','親友','上司','scaleCoaster','曜日']) assert.ok(s.includes(term),term);
+assert.equal((s.match(/<svg viewBox="0 0 260 164"/g)||[]).length,2,'both completed dish drawings must be inline SVG');
+assert.equal((s.match(/class="scale-drama-card"/g)||[]).length,2,'two relational diagrams');
+const source=fs.readFileSync(path.join(dir,'scale-lessons.js'),'utf8');
+for(const term of ["course('大きい山','小さい山'", "course('小さい山','大きい山'", "const base=100,x0=20,w=140", "山の高さは音の高低や全音・半音を示すものではありません"]) assert.ok(source.includes(term),term);
+assert.equal((source.match(/function coaster\(/g)||[]).length,1,'single carousel-independent renderer');
+console.log('PASS: two lightweight SVG dishes, two circle-only drama graphs, same two hills rotated, separation from scale interval metaphor.');
